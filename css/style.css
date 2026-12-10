@@ -183,7 +183,7 @@ select {
   font-size: clamp(8px, 1.6vw, 12px); font-weight: 500; color: var(--note);
   line-height: 1;
 }
-.notes span.on { color: var(--accent); font-weight: 700; }
+.notes span.on { font-weight: 700; }
 
 /* message line */
 .message { margin-top: 12px; min-height: 22px; font-size: 14px; color: var(--text-dim); }

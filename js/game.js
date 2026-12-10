@@ -106,6 +106,8 @@
   // ---------- rendering ----------
   function displayedNotes(i) {
     if (state.autoNotes && !state.values[i]) {
+      // Manual marks override the auto candidates for cells that have them.
+      if (state.notes[i].size) return state.notes[i];
       return new Set(Solver.candidates(state.values, i));
     }
     return state.notes[i];
@@ -121,16 +123,16 @@
       const v = state.values[i];
       el.querySelector('.val').textContent = v ? String(v) : '';
 
-      // notes
+      // notes — only the displayed digits render; impossible ones stay blank
       const notesEl = el.querySelector('.notes');
       const shown = (!v) ? displayedNotes(i) : null;
-      if (shown && shown.size) {
-        notesEl.hidden = false;
-        const spans = notesEl.children;
-        for (let d = 1; d <= 9; d++) spans[d - 1].classList.toggle('on', shown.has(d));
-      } else {
-        notesEl.hidden = true;
+      const spans = notesEl.children;
+      for (let d = 1; d <= 9; d++) {
+        const on = !!(shown && shown.has(d));
+        spans[d - 1].textContent = on ? String(d) : '';
+        spans[d - 1].classList.toggle('on', on);
       }
+      notesEl.hidden = !(shown && shown.size);
 
       // classes
       el.classList.toggle('given', state.puzzle[i] !== 0);
@@ -233,8 +235,12 @@
     if (i < 0) { showMessage('Select a cell first'); return; }
     if (state.puzzle[i] !== 0) { showMessage(`${Solver.cellName(i)} is a given`); return; }
 
-    if (state.notesMode && !state.autoNotes) {
+    if (state.notesMode) {
       pushHistory();
+      if (state.autoNotes && state.notes[i].size === 0) {
+        // First manual edit in this cell refines the current auto candidates.
+        state.notes[i] = new Set(Solver.candidates(state.values, i));
+      }
       const s = state.notes[i];
       if (s.has(d)) s.delete(d); else s.add(d);
       clearHint();
@@ -634,11 +640,6 @@
   // ---------- toggles ----------
   function toggleNotesMode() {
     state.notesMode = !state.notesMode;
-    if (state.notesMode && state.autoNotes) {
-      // mutually exclusive: pencil mode disables auto notes display
-      state.autoNotes = false;
-      $('tgl-autonotes').checked = false;
-    }
     render();
     save();
     showMessage(state.notesMode ? 'Notes mode: digits become pencil marks' : 'Notes mode off');
@@ -679,8 +680,9 @@
     });
     $('tgl-autonotes').addEventListener('change', (e) => {
       state.autoNotes = e.target.checked;
-      if (state.autoNotes && state.notesMode) {
-        state.notesMode = false;
+      if (state.autoNotes) {
+        // Re-enabling auto notes resets manual overrides back to pure candidates.
+        state.notes = Array.from({ length: 81 }, () => new Set());
       }
       render();
       save();
