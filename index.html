@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sudoku</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">9×9</span>
+      <h1>Sudoku</h1>
+    </div>
+    <div class="topbar-actions">
+      <label class="select-wrap">
+        <span class="visually-hidden">Difficulty</span>
+        <select id="difficulty" aria-label="Difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+          <option value="expert">Expert</option>
+        </select>
+      </label>
+      <button id="btn-new" class="btn btn-primary" type="button">New game</button>
+      <button id="btn-reference" class="btn" type="button" title="Solving techniques reference">Reference</button>
+      <button id="btn-theme" class="btn btn-icon" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-pane" aria-label="Sudoku board">
+      <div class="board-meta">
+        <div class="stat"><span class="stat-label">Time</span><span id="timer" class="stat-value">00:00</span></div>
+        <div class="stat"><span class="stat-label">Difficulty</span><span id="difficulty-label" class="stat-value">Medium</span></div>
+        <div class="stat"><span class="stat-label">Mistakes</span><span id="mistakes" class="stat-value">0</span></div>
+        <button id="btn-pause" class="btn btn-small" type="button">Pause</button>
+      </div>
+
+      <div id="board" class="board" role="grid" aria-label="Sudoku grid"></div>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <aside class="control-pane" aria-label="Controls">
+      <div id="pad" class="pad" role="group" aria-label="Number pad"></div>
+
+      <div class="actions">
+        <button id="btn-undo" class="btn btn-action" type="button" title="Undo (U)">
+          <span class="btn-ico">↶</span><span class="btn-txt">Undo</span>
+        </button>
+        <button id="btn-erase" class="btn btn-action" type="button" title="Erase (E)">
+          <span class="btn-ico">⌫</span><span class="btn-txt">Erase</span>
+        </button>
+        <button id="btn-notes" class="btn btn-action" type="button" title="Toggle pencil/notes mode (N)" aria-pressed="false">
+          <span class="btn-ico">✎</span><span class="btn-txt">Notes</span>
+        </button>
+        <button id="btn-hint" class="btn btn-action btn-hint" type="button" title="Hint (H)">
+          <span class="btn-ico">💡</span><span class="btn-txt">Hint</span>
+        </button>
+        <button id="btn-check" class="btn btn-action" type="button" title="Check your progress">
+          <span class="btn-ico">✓</span><span class="btn-txt">Check</span>
+        </button>
+        <button id="btn-solve" class="btn btn-action" type="button" title="Reveal the solution">
+          <span class="btn-ico">⚑</span><span class="btn-txt">Solve</span>
+        </button>
+
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="tgl-autonotes" /> <span>Auto notes</span></label>
+        <label class="toggle"><input type="checkbox" id="tgl-conflicts" checked /> <span>Highlight conflicts</span></label>
+        <label class="toggle"><input type="checkbox" id="tgl-peerhighlight" checked /> <span>Highlight relatives</span></label>
+      </div>
+
+      <div id="hint-panel" class="hint-panel" hidden>
+        <div class="hint-head">
+          <span id="hint-technique" class="hint-technique"></span>
+          <button id="btn-hint-close" class="btn-close" type="button" aria-label="Dismiss hint">×</button>
+        </div>
+        <p id="hint-text" class="hint-text"></p>
+        <button id="btn-hint-apply" class="btn btn-primary btn-small" type="button" hidden>Apply this move</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Reference modal -->
+  <div id="modal-reference" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="ref-title">
+      <div class="modal-head">
+        <h2 id="ref-title">Solving techniques</h2>
+        <button class="btn-close" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="ref-intro" class="ref-intro"></p>
+        <nav id="ref-tier-nav" class="ref-tier-nav" aria-label="Technique tiers"></nav>
+        <div id="ref-list" class="ref-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technique detail modal -->
+  <div id="modal-technique" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tech-title">
+      <div class="modal-head">
+        <h2 id="tech-title"></h2>
+        <button class="btn-close" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="tech-body"></div>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div id="modal-confirm" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card modal-narrow" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-head">
+        <h2 id="confirm-title"></h2>
+      </div>
+      <div class="modal-body"><p id="confirm-text"></p></div>
+      <div class="modal-foot">
+        <button id="confirm-cancel" class="btn" type="button" data-close>Cancel</button>
+        <button id="confirm-ok" class="btn btn-primary" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win modal -->
+  <div id="modal-win" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card modal-narrow win-card" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="win-emoji" aria-hidden="true">🎉</div>
+      <h2 id="win-title">Solved!</h2>
+      <p id="win-stats" class="win-stats"></p>
+      <button id="btn-win-new" class="btn btn-primary" type="button">New game</button>
+    </div>
+  </div>
+
+  <script src="js/solver.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/reference.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
