@@ -20,6 +20,7 @@
   --hint-target: #ffe9a8;
   --hint-elim: #ffd2a8;
   --note: #6b7488;
+  --solved: #2f9e44;
   --shadow: 0 6px 24px rgba(20, 30, 60, 0.12);
   --radius: 12px;
 }
@@ -44,6 +45,7 @@ html[data-theme="dark"] {
   --hint-target: #5c4d1e;
   --hint-elim: #5c3d1e;
   --note: #8b93a8;
+  --solved: #69db7c;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
 
@@ -118,6 +120,7 @@ select {
 
 /* ===== board ===== */
 .board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
@@ -169,6 +172,19 @@ select {
 .cell.selected.conflict, .cell.selected.wrong { background: var(--selected); }
 
 .cell .val { pointer-events: none; }
+
+/* solved-unit highlights */
+.unit-overlays { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.unit-overlay { position: absolute; border-radius: 4px; }
+.unit-overlay.solved {
+  background: color-mix(in srgb, var(--solved) 10%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--solved) 55%, transparent);
+}
+.unit-overlay.flash { animation: unit-solve-flash 0.7s ease-out 2; }
+@keyframes unit-solve-flash {
+  0% { background: color-mix(in srgb, var(--solved) 50%, transparent); box-shadow: inset 0 0 0 4px var(--solved); }
+  100% { background: color-mix(in srgb, var(--solved) 10%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--solved) 55%, transparent); }
+}
 .cell.given .val { color: var(--given); }
 
 /* notes (pencil marks) */

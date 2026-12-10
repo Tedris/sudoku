@@ -61,6 +61,8 @@
   let timerInterval = null;
   let messageTimeout = null;
   let wrongFlashTimeout = null;
+  let unitOverlays = {};
+  let solvedPrev = new Set();
 
   // ---------- board / pad construction ----------
   function buildBoard() {
@@ -87,6 +89,25 @@
       boardEl.appendChild(cell);
       cellEls.push(cell);
     }
+
+    // Solved-unit overlay layer: one outline per row, column, and box.
+    unitOverlays = {};
+    const layer = document.createElement('div');
+    layer.className = 'unit-overlays';
+    const addOverlay = (key, top, left, w, h) => {
+      const o = document.createElement('div');
+      o.className = 'unit-overlay';
+      o.style.top = top + '%';
+      o.style.left = left + '%';
+      o.style.width = w + '%';
+      o.style.height = h + '%';
+      layer.appendChild(o);
+      unitOverlays[key] = o;
+    };
+    for (let r = 0; r < 9; r++) addOverlay('r' + r, (r * 100) / 9, 0, 100, 100 / 9);
+    for (let c = 0; c < 9; c++) addOverlay('c' + c, 0, (c * 100) / 9, 100 / 9, 100);
+    for (let b = 0; b < 9; b++) addOverlay('b' + b, (((b / 3) | 0) * 100) / 3, ((b % 3) * 100) / 3, 100 / 3, 100 / 3);
+    boardEl.appendChild(layer);
   }
 
   function buildPad() {
@@ -111,6 +132,31 @@
       return new Set(Solver.candidates(state.values, i));
     }
     return state.notes[i];
+  }
+
+  /** A unit is solved when every cell matches the solution. */
+  function computeSolvedUnits() {
+    const solved = new Set();
+    const isSolved = (cells) => cells.every((i) => state.values[i] !== 0 && state.values[i] === state.solution[i]);
+    for (let r = 0; r < 9; r++) if (isSolved(Solver.ROWS[r])) solved.add('r' + r);
+    for (let c = 0; c < 9; c++) if (isSolved(Solver.COLS[c])) solved.add('c' + c);
+    for (let b = 0; b < 9; b++) if (isSolved(Solver.BOXES[b])) solved.add('b' + b);
+    return solved;
+  }
+
+  /** Toggle the persistent solved highlight; flash units that just became solved. */
+  function updateUnitHighlights() {
+    const solved = computeSolvedUnits();
+    for (const key in unitOverlays) unitOverlays[key].classList.toggle('solved', solved.has(key));
+    for (const key of solved) {
+      if (!solvedPrev.has(key)) {
+        const o = unitOverlays[key];
+        o.classList.remove('flash');
+        void o.offsetWidth; // restart the CSS animation
+        o.classList.add('flash');
+      }
+    }
+    solvedPrev = solved;
   }
 
   function render() {
@@ -162,6 +208,7 @@
     boardEl.classList.toggle('paused', state.paused);
     notesBtn.classList.toggle('active', state.notesMode);
     notesBtn.setAttribute('aria-pressed', String(state.notesMode));
+    updateUnitHighlights();
   }
 
   function formatTime(s) {
@@ -416,6 +463,7 @@
     difficultySelect.value = difficulty;
     clearHint();
     startTimer();
+    solvedPrev = computeSolvedUnits();
     render();
     save();
     showMessage('Good luck!', 'good', 2500);
@@ -461,6 +509,7 @@
     $('tgl-autonotes').checked = state.autoNotes;
     $('btn-pause').textContent = state.paused ? 'Resume' : 'Pause';
     if (!state.won && !state.revealed) startTimer();
+    solvedPrev = computeSolvedUnits();
     render();
     return true;
   }
