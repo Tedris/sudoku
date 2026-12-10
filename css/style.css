@@ -224,17 +224,14 @@ html[data-theme="dark"] .message.good { color: #7dc47f; }
 .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: var(--text-dim); }
 .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
 
-/* ===== hint panel ===== */
-.hint-panel {
-  background: var(--surface); border: 1px solid var(--accent);
-  border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow);
-}
-.hint-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+/* ===== hint overlay ===== */
+.hint-backdrop { background: rgba(10, 14, 24, .35); }
+.hint-card { width: min(92vw, 460px); }
 .hint-technique {
   font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
   color: var(--accent);
 }
-.hint-text { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.hint-text { margin: 0 0 14px; font-size: 15px; line-height: 1.6; }
 .btn-close {
   appearance: none; border: none; background: transparent; color: var(--text-dim);
   font-size: 20px; cursor: pointer; line-height: 1; padding: 0 4px;

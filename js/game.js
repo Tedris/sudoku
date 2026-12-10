@@ -12,7 +12,7 @@
   const mistakesEl = $('mistakes');
   const difficultyLabelEl = $('difficulty-label');
   const difficultySelect = $('difficulty');
-  const hintPanel = $('hint-panel');
+  const hintPanel = $('modal-hint');
   const hintTechniqueEl = $('hint-technique');
   const hintTextEl = $('hint-text');
   const hintApplyBtn = $('btn-hint-apply');
@@ -603,7 +603,7 @@
   // ---------- keyboard ----------
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
-    const anyModalOpen = ['modal-reference', 'modal-technique', 'modal-confirm', 'modal-win']
+    const anyModalOpen = ['modal-reference', 'modal-technique', 'modal-confirm', 'modal-win', 'modal-hint']
       .some((id) => !$(id).hidden);
     if (e.key === 'Escape') {
       for (const id of ['modal-reference', 'modal-technique', 'modal-confirm', 'modal-win']) {
@@ -669,6 +669,7 @@
     notesBtn.addEventListener('click', toggleNotesMode);
     $('btn-hint').addEventListener('click', showHint);
     $('btn-hint-close').addEventListener('click', () => { clearHint(); render(); });
+    $('hint-backdrop').addEventListener('click', () => { clearHint(); render(); });
     hintApplyBtn.addEventListener('click', applyHint);
     $('btn-check').addEventListener('click', checkBoard);
     $('btn-solve').addEventListener('click', solveBoard);

@@ -71,15 +71,6 @@
         <label class="toggle"><input type="checkbox" id="tgl-conflicts" checked /> <span>Highlight conflicts</span></label>
         <label class="toggle"><input type="checkbox" id="tgl-peerhighlight" checked /> <span>Highlight relatives</span></label>
       </div>
-
-      <div id="hint-panel" class="hint-panel" hidden>
-        <div class="hint-head">
-          <span id="hint-technique" class="hint-technique"></span>
-          <button id="btn-hint-close" class="btn-close" type="button" aria-label="Dismiss hint">×</button>
-        </div>
-        <p id="hint-text" class="hint-text"></p>
-        <button id="btn-hint-apply" class="btn btn-primary btn-small" type="button" hidden>Apply this move</button>
-      </div>
     </aside>
   </main>
 
@@ -134,6 +125,21 @@
       <h2 id="win-title">Solved!</h2>
       <p id="win-stats" class="win-stats"></p>
       <button id="btn-win-new" class="btn btn-primary" type="button">New game</button>
+    </div>
+  </div>
+
+  <!-- Hint overlay -->
+  <div id="modal-hint" class="modal" hidden>
+    <div class="modal-backdrop hint-backdrop" id="hint-backdrop"></div>
+    <div class="modal-card hint-card" role="dialog" aria-modal="true" aria-labelledby="hint-technique">
+      <div class="modal-head">
+        <span id="hint-technique" class="hint-technique"></span>
+        <button id="btn-hint-close" class="btn-close" type="button" aria-label="Close hint">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="hint-text" class="hint-text"></p>
+        <button id="btn-hint-apply" class="btn btn-primary" type="button" hidden>Apply this move</button>
+      </div>
     </div>
   </div>
 
