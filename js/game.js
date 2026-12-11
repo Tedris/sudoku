@@ -264,7 +264,9 @@
   // ---------- input ----------
   function onCellClick(i) {
     if (state.paused) { setPaused(false); return; }
-    state.selected = i;
+    // Tapping the already-selected square clears it — the touch-device
+    // equivalent of Escape for deselecting (no keyboard required).
+    state.selected = state.selected === i ? -1 : i;
     render();
   }
 
@@ -759,6 +761,17 @@
     });
     $('tgl-conflicts').addEventListener('change', render);
     $('tgl-peerhighlight').addEventListener('change', render);
+
+    // Tap or click outside cells and controls clears the square selection -
+    // the touch-device equivalent of Escape (which needs a keyboard).
+    document.addEventListener('click', (e) => {
+      if (state.selected < 0) return;
+      const t = e.target;
+      if (t && typeof t.closest === 'function' &&
+          t.closest('.cell, .pad, button, select, input, label, .modal')) return;
+      state.selected = -1;
+      render();
+    });
     for (const m of document.querySelectorAll('.modal')) {
       for (const el of m.querySelectorAll('[data-close]')) {
         el.addEventListener('click', () => {
