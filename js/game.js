@@ -46,6 +46,7 @@
     autoNotes: false,
     notesMode: false,
     selected: -1,
+    focusedDigit: 0,
     difficulty: 'medium',
     elapsed: 0,
     paused: false,
@@ -164,21 +165,32 @@
     const sel = state.selected;
     const selVal = sel >= 0 ? state.values[sel] : 0;
 
+    // pad counts first; a digit that is fully placed can't stay focused
+    const counts = new Array(10).fill(0);
+    for (const v of state.values) if (v) counts[v]++;
+    if (state.focusedDigit && counts[state.focusedDigit] >= 9) state.focusedDigit = 0;
+    const focusD = state.focusedDigit;
+    const focusCands = focusD ? Solver.allCandidates(state.values) : null;
+
     for (let i = 0; i < 81; i++) {
       const el = cellEls[i];
       const v = state.values[i];
       el.querySelector('.val').textContent = v ? String(v) : '';
 
-      // notes — only the displayed digits render; impossible ones stay blank
+      // notes — displayed digits render; the focused digit is force-shown in bold
       const notesEl = el.querySelector('.notes');
       const shown = (!v) ? displayedNotes(i) : null;
+      const focusMark = focusD !== 0 && focusCands[i].includes(focusD);
       const spans = notesEl.children;
+      let anyNote = false;
       for (let d = 1; d <= 9; d++) {
-        const on = !!(shown && shown.has(d));
+        const on = !!(shown && shown.has(d)) || (focusMark && d === focusD);
         spans[d - 1].textContent = on ? String(d) : '';
         spans[d - 1].classList.toggle('on', on);
+        spans[d - 1].classList.toggle('fd', focusMark && d === focusD);
+        if (on) anyNote = true;
       }
-      notesEl.hidden = !(shown && shown.size);
+      notesEl.hidden = !anyNote;
 
       // classes
       el.classList.toggle('given', state.puzzle[i] !== 0);
@@ -191,15 +203,14 @@
       el.setAttribute('aria-label', `Row ${Solver.rowOf(i) + 1}, column ${Solver.colOf(i) + 1}${v ? `, ${v}` : ', empty'}`);
     }
 
-    // pad counts
-    const counts = new Array(10).fill(0);
-    for (const v of state.values) if (v) counts[v]++;
     padBtns.forEach((b, idx) => {
       const d = idx + 1;
       const remaining = 9 - counts[d];
       b.querySelector('.count').textContent = remaining > 0 ? String(remaining) : '✓';
       b.disabled = remaining === 0;
       b.classList.toggle('done', remaining === 0);
+      b.classList.toggle('focused', focusD === d);
+      b.setAttribute('aria-pressed', String(focusD === d));
     });
 
     mistakesEl.textContent = String(state.mistakes);
@@ -279,7 +290,7 @@
     if (state.won || state.revealed) return;
     if (state.paused) { setPaused(false); return; }
     const i = state.selected;
-    if (i < 0) { showMessage('Select a cell first'); return; }
+    if (i < 0) { toggleDigitFocus(d); return; }
     if (state.puzzle[i] !== 0) { showMessage(`${Solver.cellName(i)} is a given`); return; }
 
     if (state.notesMode) {
@@ -310,6 +321,13 @@
     if (conf) showMessage(conf, 'error', 4500);
     save();
     checkWin();
+  }
+
+  /** Select/deselect a digit without a cell: bold its marks on every candidate cell. */
+  function toggleDigitFocus(d) {
+    state.focusedDigit = state.focusedDigit === d ? 0 : d;
+    render();
+    if (state.focusedDigit) showMessage(`${d} selected — bold marks show where it can go`, '', 3000);
   }
 
   function eraseCell() {
@@ -453,6 +471,7 @@
     state.values = puzzle.slice();
     state.notes = Array.from({ length: 81 }, () => new Set());
     state.selected = -1;
+    state.focusedDigit = 0;
     state.difficulty = difficulty;
     state.elapsed = 0;
     state.paused = false;
@@ -659,7 +678,8 @@
         if (!$(id).hidden) { closeModal(id); confirmResolve?.(false); confirmResolve = null; return; }
       }
       if (state.hint) { clearHint(); render(); return; }
-      if (state.selected >= 0) { state.selected = -1; render(); }
+      if (state.selected >= 0) { state.selected = -1; render(); return; }
+      if (state.focusedDigit) { state.focusedDigit = 0; render(); }
       return;
     }
     if (anyModalOpen) return;

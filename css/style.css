@@ -200,6 +200,7 @@ select {
   line-height: 1;
 }
 .notes span.on { font-weight: 700; }
+.notes span.fd { color: var(--accent); font-weight: 800; }
 
 /* message line */
 .message { margin-top: 12px; min-height: 22px; font-size: 14px; color: var(--text-dim); }
@@ -219,6 +220,9 @@ html[data-theme="dark"] .message.good { color: #7dc47f; }
 }
 .pad button:hover { background: var(--accent-soft); }
 .pad button:disabled { opacity: .35; cursor: default; }
+.pad button.focused { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pad button.focused:hover { background: var(--accent); filter: brightness(1.08); }
+.pad button.focused .count { color: rgba(255, 255, 255, 0.85); }
 .pad button .count {
   position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: var(--text-dim);
 }
